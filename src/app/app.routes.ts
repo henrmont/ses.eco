@@ -55,7 +55,7 @@ export const routes: Routes = [
             // ==========================================
             {
                 path: 'tfd',
-                component: TfdLayout,
+                loadComponent: () => import('./tfd/layout/tfd.layout').then(m => m.TfdLayout),
                 data: { module: 'tfd' },
                 canActivate: [tfdGuard],
                 canActivateChild: [authGuard.checkAccess()],
@@ -67,7 +67,7 @@ export const routes: Routes = [
             // ==========================================
             {
                 path: 'datasus',
-                component: DatasusLayout,
+                loadComponent: () => import('./datasus/layout/datasus.layout').then(m => m.DatasusLayout),
                 data: { module: 'datasus' },
                 canActivate: [datasusGuard],
                 canActivateChild: [authGuard.checkAccess()],
@@ -79,7 +79,7 @@ export const routes: Routes = [
             // ==========================================
             {
                 path: 'sislic',
-                component: SislicLayout,
+                loadComponent: () => import('./sislic/layout/sislic.layout').then(m => m.SislicLayout),
                 data: { module: 'sislic' },
                 canActivate: [sislicGuard],
                 canActivateChild: [authGuard.checkAccess()],
