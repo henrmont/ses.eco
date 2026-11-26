@@ -1,6 +1,8 @@
+// src/app/core/layouts/index-layout/index.layout.spec.ts
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 
-import { IndexLayout } from './index-layout';
+import { IndexLayout } from './index.layout';
 
 describe('IndexLayout', () => {
   let component: IndexLayout;
@@ -8,9 +10,9 @@ describe('IndexLayout', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [IndexLayout]
-    })
-    .compileComponents();
+      imports: [IndexLayout],
+      providers: [provideRouter([])],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(IndexLayout);
     component = fixture.componentInstance;
@@ -19,5 +21,6 @@ describe('IndexLayout', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+    expect(fixture.nativeElement).toBeTruthy();
   });
 });

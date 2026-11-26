@@ -1,26 +1,30 @@
+// core/services/storage.service.spec.ts
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { Archive } from '../models/archive';
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { StorageService } from './storage.service';
-import { environment } from '../../../environments/environment
-';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-describe('StorageService', () => {
+import { environment } from '../../../environments/environment';
+import { Archive } from '../models/archive.model';
+import { StorageService } from './storage.service';
+
+describe('StorageService (Vitest)', () => {
   let service: StorageService;
   let httpMock: HttpTestingController;
 
-  // 📝 Ajustado para refletir o que a sua asserção espera (string ou a estrutura correta)
-  const mockArchive: Archive = {
+  const mockArchive = {
     id: 1,
     name: 'documento_paciente.pdf',
-    archive: 'documento_paciente.pdf' // Mudado de Blob para String para bater com a linha 48 do seu teste
-  } as any;
+    archive: 'documento_paciente.pdf',
+  } as unknown as Archive;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
-      providers: [StorageService]
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        StorageService,
+      ],
     });
 
     service = TestBed.inject(StorageService);
@@ -36,14 +40,14 @@ describe('StorageService', () => {
   });
 
   describe('download', () => {
-    it('deve efetuar uma requisição GET para a URL correta e retornar os dados do arquivo', () => {
+    it('deve efetuar uma requisição GET para a URL correta com módulo e ID e retornar os dados do arquivo', () => {
+      const moduleName = 'pacientes';
       const archiveId = 1;
-      const expectedUrl = `${environment.apiStorageUrl}/download/${archiveId}`;
+      const expectedUrl = `${environment.apiStorageUrl}/download/${moduleName}/${archiveId}`;
 
-      service.download(archiveId).subscribe((response) => {
-        expect(response).toBeDefined();
+      service.download(moduleName, archiveId).subscribe((response) => {
+        expect(response).toEqual(mockArchive);
         expect(response.id).toBe(1);
-        expect(response.archive).toBe('documento_paciente.pdf'); // Agora vai passar!
       });
 
       const req = httpMock.expectOne(expectedUrl);
@@ -52,23 +56,24 @@ describe('StorageService', () => {
     });
 
     it('deve propagar o erro caso a API de download falhe', () => {
+      const moduleName = 'pacientes';
       const archiveId = 999;
-      const expectedUrl = `${environment.apiStorageUrl}/download/${archiveId}`;
+      const expectedUrl = `${environment.apiStorageUrl}/download/${moduleName}/${archiveId}`;
 
-      service.download(archiveId).subscribe({
+      service.download(moduleName, archiveId).subscribe({
         next: () => {
           throw new Error('Deveria ter falhado com erro 404');
         },
         error: (error) => {
           expect(error).toBeDefined();
           expect(error.status).toBe(404);
-        }
+        },
       });
 
       const req = httpMock.expectOne(expectedUrl);
       req.flush('Arquivo não encontrado', {
         status: 404,
-        statusText: 'Not Found'
+        statusText: 'Not Found',
       });
     });
   });
