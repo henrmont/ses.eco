@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+// core/components/change-profile-module/change-profile-module.component.ts
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  OnInit,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
 
@@ -9,14 +17,21 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatListModule } from '@angular/material/list';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
-// Core & Services & Enums
+// Core, Services & Enums
 import { AvaliableModules } from '../../enums/avaliable-modules';
-import { MessageService } from '../../services/message-service';
-import { ProfileService } from '../../services/profile-service';
+import { MessageService } from '../../services/message.service';
+import { ProfileService } from '../../services/profile.service';
 
 export interface UserModule {
   id: number;
   name: string;
+}
+
+interface ChangeProfileModuleDialogData {
+  user?: {
+    module_id?: number | null;
+    valid_modules?: UserModule[];
+  };
 }
 
 @Component({
@@ -27,17 +42,17 @@ export interface UserModule {
     MatDialogModule,
     MatIconModule,
     MatListModule,
-    MatProgressSpinnerModule
+    MatProgressSpinnerModule,
   ],
   templateUrl: './change-profile-module.component.html',
   styleUrl: './change-profile-module.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ChangeProfileModuleComponent implements OnInit {
   // ==========================================
   // Injeção de Dependências
   // ==========================================
-  protected readonly data = inject(MAT_DIALOG_DATA);
+  protected readonly data = inject<ChangeProfileModuleDialogData>(MAT_DIALOG_DATA);
   private readonly profileService = inject(ProfileService);
   private readonly messageService = inject(MessageService);
   private readonly dialogRef = inject(MatDialogRef<ChangeProfileModuleComponent>);
@@ -68,7 +83,8 @@ export class ChangeProfileModuleComponent implements OnInit {
     this.isSubmitting.set(true);
     this.selectedModuleId.set(moduleId);
 
-    this.profileService.changeProfileModule(moduleId)
+    this.profileService
+      .changeProfileModule(moduleId)
       .pipe(
         finalize(() => {
           this.isSubmitting.set(false);
@@ -84,7 +100,7 @@ export class ChangeProfileModuleComponent implements OnInit {
         error: (err) => {
           const fallbackError = 'Erro ao alterar o módulo do usuário.';
           this.messageService.showMessage(err?.error?.message || fallbackError);
-        }
+        },
       });
   }
 
@@ -93,7 +109,7 @@ export class ChangeProfileModuleComponent implements OnInit {
   }
 
   // ==========================================
-  // Métodos Privados
+  // Métodos Privados / Auxiliares
   // ==========================================
   private loadFilteredModules(): void {
     const validModules: UserModule[] = this.data?.user?.valid_modules ?? [];

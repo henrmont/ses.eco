@@ -2,8 +2,7 @@
 
 <form [formGroup]="changeProfileImageForm">
   <mat-dialog-content class="cropper-content">
-    
-    <image-cropper 
+    <image-cropper
       class="cropper"
       [imageChangedEvent]="imageChangedEvent"
       [maintainAspectRatio]="true"
@@ -18,24 +17,24 @@
       (imageCropped)="imageCropped($event)"
       (imageLoaded)="imageLoaded($event)"
       (cropperReady)="cropperReady()"
-      (loadImageFailed)="loadImageFailed()">
-    </image-cropper>
-
+      (loadImageFailed)="loadImageFailed()"
+    />
   </mat-dialog-content>
-  
+
   <mat-dialog-actions align="end">
     <button mat-button type="button" [mat-dialog-close]="false" [disabled]="isSubmitting()">
       Fechar
     </button>
-    <button 
-      mat-flat-button 
-      color="primary" 
-      type="button" 
+    <button
+      mat-flat-button
+      color="primary"
+      type="button"
       [disabled]="changeProfileImageForm.invalid || isSubmitting()"
-      (click)="onSubmit()">
+      (click)="onSubmit()"
+    >
       <div class="waiting">
         @if (isSubmitting()) {
-          <mat-spinner [diameter]="20"></mat-spinner>
+          <mat-spinner [diameter]="20" />
         }
         <span>Alterar</span>
       </div>

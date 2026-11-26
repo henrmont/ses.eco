@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { MatSnackBar, MatSnackBarConfig } from '@angular/material/snack-bar';
-import { MessageService } from './message-service';
+import { MessageService } from './message.service';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 describe('MessageService', () => {

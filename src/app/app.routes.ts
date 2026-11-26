@@ -1,17 +1,12 @@
 import { Routes } from '@angular/router';
 import { IndexLayout } from './core/layouts/index-layout/index.layout';
-import { loggedGuard } from './core/guards/logged-guard';
+import { loggedGuard } from './core/guards/logged.guard';
 import { CoreLayout } from './core/layouts/core-layout/core.layout';
-import { authResolver } from './core/resolvers/auth-resolver';
-import { authGuard } from './core/guards/auth-guard';
-import { TfdLayout } from './tfd/layout/tfd.layout';
+import { authGuard } from './core/guards/auth.guard';
 import { AvaliableModules } from './core/enums/avaliable-modules';
-import { DatasusLayout } from './datasus/layout/datasus.layout';
-import { SislicLayout } from './sislic/layout/sislic.layout';
 import { tfdGuard } from './tfd/guards/tfd.guard';
 import { datasusGuard } from './datasus/guards/datasus.guard';
 import { sislicGuard } from './sislic/guards/sislic.guard';
-import { HomecareLayout } from './homecare/layout/homecare.layout';
 import { homecareGuard } from './homecare/guards/homecare.guard';
 
 // app.routes.ts

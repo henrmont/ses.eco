@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { ViacepService } from './viacep-service';
+import { ViacepService } from './viacep.service';
 
 describe('ViacepService', () => {
   let service: ViacepService;

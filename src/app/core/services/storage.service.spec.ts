@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { Archive } from '../models/archive';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { StorageService } from './storage-service';
+import { StorageService } from './storage.service';
 import { environment } from '../../../environments/environment
 ';
 

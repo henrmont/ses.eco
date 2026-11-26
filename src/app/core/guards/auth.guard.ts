@@ -4,10 +4,10 @@ import { inject } from '@angular/core';
 import { CanActivateChildFn, Router } from '@angular/router';
 import { Observable } from 'rxjs';
 import { take } from 'rxjs/operators';
-import { AuthService } from '../services/auth-service';
-import { ProfileService } from '../services/profile-service';
+import { AuthService } from '../services/auth.service';
+import { ProfileService } from '../services/profile.service';
 import { AvaliableModules } from '../enums/avaliable-modules';
-import { MessageService } from '../services/message-service';
+import { MessageService } from '../services/message.service';
 
 export class authGuard {
   /**

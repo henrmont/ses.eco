@@ -1,6 +1,21 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, inject, Injector, OnInit, signal } from '@angular/core';
-import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
-import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+// core/components/change-profile-image/change-profile-image.component.ts
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  OnInit,
+  inject,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {
+  FormBuilder,
+  FormControl,
+  FormGroup,
+  FormsModule,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { finalize } from 'rxjs';
 
 // Angular Material
@@ -13,8 +28,13 @@ import { ImageCroppedEvent, ImageCropperComponent, LoadedImage } from 'ngx-image
 
 // Core & Services
 import { ApiResponse } from '../../models/api-response.model';
-import { MessageService } from '../../services/message-service';
-import { ProfileService } from '../../services/profile-service';
+import { MessageService } from '../../services/message.service';
+import { ProfileService } from '../../services/profile.service';
+
+interface ChangeProfileImageForm {
+  id: FormControl<number | string>;
+  image: FormControl<string | null>;
+}
 
 @Component({
   selector: 'app-change-profile-image',
@@ -25,29 +45,27 @@ import { ProfileService } from '../../services/profile-service';
     MatButtonModule,
     MatDialogModule,
     MatProgressSpinnerModule,
-    ReactiveFormsModule
+    ReactiveFormsModule,
   ],
   templateUrl: './change-profile-image.component.html',
   styleUrl: './change-profile-image.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ChangeProfileImageComponent implements OnInit {
   // ==========================================
   // Injeção de Dependências
   // ==========================================
   protected readonly data = inject(MAT_DIALOG_DATA);
-  private readonly fb = inject(FormBuilder);
+  private readonly fb = inject(FormBuilder).nonNullable;
   private readonly profileService = inject(ProfileService);
   private readonly messageService = inject(MessageService);
   private readonly dialogRef = inject(MatDialogRef<ChangeProfileImageComponent>);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly injector = inject(Injector);
-  private readonly cdr = inject(ChangeDetectorRef); // Injetado para forçar a atualização da UI OnPush
 
   // ==========================================
   // Propriedades e Estado Reativo
   // ==========================================
-  protected changeProfileImageForm!: FormGroup;
+  protected changeProfileImageForm!: FormGroup<ChangeProfileImageForm>;
   protected readonly isSubmitting = signal<boolean>(false);
   protected readonly imageChangedEvent = this.data?.event;
 
@@ -56,7 +74,6 @@ export class ChangeProfileImageComponent implements OnInit {
   // ==========================================
   ngOnInit(): void {
     this.initForm();
-    this.setupFormSubmittingHandler();
   }
 
   // ==========================================
@@ -65,19 +82,18 @@ export class ChangeProfileImageComponent implements OnInit {
   protected imageCropped(event: ImageCroppedEvent): void {
     if (event.base64) {
       this.changeProfileImageForm.patchValue({
-        image: event.base64
+        image: event.base64,
       });
       this.changeProfileImageForm.markAsDirty();
-      this.cdr.markForCheck(); // Notifica o Angular OnPush que o formulário/estado mudou
     }
   }
 
-  protected imageLoaded(image: LoadedImage): void {
-    this.cdr.markForCheck();
+  protected imageLoaded(_image: LoadedImage): void {
+    // Hook mantido para compatibilidade com o template
   }
 
   protected cropperReady(): void {
-    this.cdr.markForCheck();
+    // Hook mantido para compatibilidade com o template
   }
 
   protected loadImageFailed(): void {
@@ -91,46 +107,39 @@ export class ChangeProfileImageComponent implements OnInit {
     }
 
     this.isSubmitting.set(true);
+    this.changeProfileImageForm.disable({ emitEvent: false });
 
-    this.profileService.changeProfileImage(this.changeProfileImageForm.getRawValue())
+    this.profileService
+      .changeProfileImage(this.changeProfileImageForm.getRawValue())
       .pipe(
-        finalize(() => this.isSubmitting.set(false)),
+        finalize(() => {
+          this.isSubmitting.set(false);
+          this.changeProfileImageForm.enable({ emitEvent: false });
+        }),
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe({
         next: (response: ApiResponse) => {
-          this.messageService.showMessage(response?.message || 'Imagem do perfil atualizada com sucesso!');
-          // Retorna o valor base64 da imagem salva para quem abriu o modal
-          const newImageBase64 = this.changeProfileImageForm.get('image')?.value;
+          this.messageService.showMessage(
+            response?.message || 'Imagem do perfil atualizada com sucesso!'
+          );
+          const newImageBase64 = this.changeProfileImageForm.controls.image.value;
           this.dialogRef.close(newImageBase64);
         },
         error: (err) => {
           const fallbackError = 'Erro ao atualizar a imagem do perfil.';
           this.messageService.showMessage(err?.error?.message || fallbackError);
-        }
+        },
       });
   }
 
   // ==========================================
-  // Métodos Privados
+  // Métodos Privados / Auxiliares
   // ==========================================
   private initForm(): void {
-    this.changeProfileImageForm = this.fb.group({
-      id: [this.data?.user?.id || '', [Validators.required]],
-      image: [null, [Validators.required]]
+    this.changeProfileImageForm = this.fb.group<ChangeProfileImageForm>({
+      id: this.fb.control(this.data?.user?.id ?? '', [Validators.required]),
+      image: this.fb.control<string | null>(null, [Validators.required]),
     });
-  }
-
-  private setupFormSubmittingHandler(): void {
-    toObservable(this.isSubmitting, { injector: this.injector })
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(isSubmitting => {
-        if (isSubmitting) {
-          this.changeProfileImageForm.disable({ emitEvent: false });
-        } else {
-          this.changeProfileImageForm.enable({ emitEvent: false });
-        }
-        this.cdr.markForCheck();
-      });
   }
 }

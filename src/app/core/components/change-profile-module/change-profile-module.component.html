@@ -3,8 +3,8 @@
 <mat-dialog-content>
   <mat-action-list>
     @for (item of filteredModules(); track item.id) {
-      <button 
-        mat-list-item 
+      <button
+        mat-list-item
         [disabled]="checkModule(item.id) || isSubmitting()"
         (click)="changeProfileModule(item.id)"
       >
@@ -16,7 +16,7 @@
 
           <div class="item-actions">
             @if (isSubmitting() && selectedModuleId() === item.id) {
-              <mat-spinner [diameter]="20"></mat-spinner>
+              <mat-spinner [diameter]="20" />
             } @else if (checkModule(item.id)) {
               <mat-icon color="primary">check</mat-icon>
             }
@@ -32,10 +32,10 @@
 </mat-dialog-content>
 
 <mat-dialog-actions align="end">
-  <button 
-    mat-button 
-    type="button" 
-    [mat-dialog-close]="false" 
+  <button
+    mat-button
+    type="button"
+    [mat-dialog-close]="false"
     [disabled]="isSubmitting()"
   >
     Fechar

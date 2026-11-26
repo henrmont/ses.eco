@@ -2,7 +2,7 @@ import { HttpInterceptorFn, HttpErrorResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, switchMap, throwError, BehaviorSubject, filter, take } from 'rxjs';
-import { AuthService } from '../services/auth-service';
+import { AuthService } from '../services/auth.service';
 
 // Variáveis de controle fora da função para persistirem entre as requisições concorrentes
 let isRefreshing = false;

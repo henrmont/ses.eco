@@ -1,6 +1,20 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, Injector, OnInit, signal } from '@angular/core';
-import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
-import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+// core/components/forgot-password/forgot-password.component.ts
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  OnInit,
+  inject,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {
+  FormBuilder,
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 
@@ -13,14 +27,23 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 // Core & Services
-import { AuthService } from '../../services/auth-service';
-import { MessageService } from '../../services/message-service';
+import { ApiResponse } from '../../models/api-response.model';
+import { AuthService } from '../../services/auth.service';
+import { MessageService } from '../../services/message.service';
+
+interface ErrorMessage {
+  type: string;
+  message: string;
+}
+
+interface ForgotPasswordForm {
+  email: FormControl<string>;
+}
 
 @Component({
   selector: 'app-forgot-password-component',
   standalone: true,
   imports: [
-    FormsModule,
     MatButtonModule,
     MatCardModule,
     MatFormFieldModule,
@@ -28,35 +51,33 @@ import { MessageService } from '../../services/message-service';
     MatInputModule,
     MatProgressSpinnerModule,
     ReactiveFormsModule,
-    RouterLink
+    RouterLink,
   ],
   templateUrl: './forgot-password.component.html',
   styleUrl: './forgot-password.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ForgotPasswordComponent implements OnInit {
   // ==========================================
   // Injeção de Dependências
   // ==========================================
-  private readonly fb = inject(FormBuilder);
+  private readonly fb = inject(FormBuilder).nonNullable;
   private readonly router = inject(Router);
   private readonly authService = inject(AuthService);
   private readonly messageService = inject(MessageService);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly injector = inject(Injector);
 
   // ==========================================
   // Propriedades e Estado Reativo
   // ==========================================
-  protected forgotPasswordForm!: FormGroup;
+  protected forgotPasswordForm!: FormGroup<ForgotPasswordForm>;
   protected readonly isSubmitting = signal<boolean>(false);
 
-  // Mapeamento de Mensagens de Erro Tipado
-  protected readonly errorMessages: Record<string, Array<{ type: string; message: string }>> = {
+  protected readonly errorMessages: Record<string, ErrorMessage[]> = {
     email: [
       { type: 'required', message: 'O e-mail é obrigatório.' },
-      { type: 'email', message: 'Informe um e-mail válido.' }
-    ]
+      { type: 'email', message: 'Informe um e-mail válido.' },
+    ],
   };
 
   // ==========================================
@@ -64,7 +85,6 @@ export class ForgotPasswordComponent implements OnInit {
   // ==========================================
   ngOnInit(): void {
     this.initForm();
-    this.setupFormSubmittingHandler();
   }
 
   // ==========================================
@@ -77,46 +97,42 @@ export class ForgotPasswordComponent implements OnInit {
     }
 
     this.isSubmitting.set(true);
+    this.forgotPasswordForm.disable({ emitEvent: false });
 
-    // ✅ Envia o objeto completo { email: '...' } extraído do formulário
     const payload = this.forgotPasswordForm.getRawValue();
 
-    this.authService.forgotPassword(payload)
+    this.authService
+      .forgotPassword(payload)
       .pipe(
-        finalize(() => this.isSubmitting.set(false)),
+        finalize(() => {
+          this.isSubmitting.set(false);
+          this.forgotPasswordForm.enable({ emitEvent: false });
+        }),
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe({
-        next: (response) => {
-          const successMsg = response?.message || 'Link de recuperação enviado com sucesso para o seu e-mail.';
+        next: (response: unknown) => {
+          const apiResponse = response as ApiResponse | undefined;
+          const successMsg =
+            apiResponse?.message ||
+            'Link de recuperação enviado com sucesso para o seu e-mail.';
           this.messageService.showMessage(successMsg);
           this.router.navigate(['/login']);
         },
         error: (err) => {
-          const fallbackError = 'Ocorreu um erro ao tentar solicitar a recuperação de senha. Tente novamente.';
+          const fallbackError =
+            'Ocorreu um erro ao tentar solicitar a recuperação de senha. Tente novamente.';
           this.messageService.showMessage(err?.error?.message || fallbackError);
-        }
+        },
       });
   }
 
   // ==========================================
-  // Métodos Privados
+  // Métodos Privados / Auxiliares
   // ==========================================
   private initForm(): void {
-    this.forgotPasswordForm = this.fb.group({
-      email: ['', [Validators.required, Validators.email]]
+    this.forgotPasswordForm = this.fb.group<ForgotPasswordForm>({
+      email: this.fb.control('', [Validators.required, Validators.email]),
     });
-  }
-
-  private setupFormSubmittingHandler(): void {
-    toObservable(this.isSubmitting, { injector: this.injector })
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(isSubmitting => {
-        if (isSubmitting) {
-          this.forgotPasswordForm.disable({ emitEvent: false });
-        } else {
-          this.forgotPasswordForm.enable({ emitEvent: false });
-        }
-      });
   }
 }

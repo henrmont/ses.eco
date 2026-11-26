@@ -11,7 +11,7 @@ import { SpecialistTransplantData } from '../../dashboard/transplante/specialist
 import { HomecareLiteralData } from '../../dashboard/homecare/homecare-literal-data/homecare-literal-data';
 import { PatientMonthCostData } from '../../dashboard/homecare/patient-month-cost-data/patient-month-cost-data';
 import { OperationalEfficiencyData } from '../../dashboard/homecare/operational-efficiency-data/operational-efficiency-data';
-import { AuthService } from '../../services/auth-service';
+import { AuthService } from '../../services/auth.service';
 import { AvaliableModules } from '../../enums/avaliable-modules';
 
 Chart.register(ChartDataLabels);

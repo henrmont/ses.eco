@@ -5,7 +5,7 @@ import { Router } from '@angular/router';
 import { Observable, of, throwError, Subject } from 'rxjs';
 import { catchError, switchMap, take } from 'rxjs/operators';
 import { authInterceptor } from './auth-interceptor';
-import { AuthService } from '../services/auth-service';
+import { AuthService } from '../services/auth.service';
 
 describe('authInterceptor', () => {
   let httpClient: HttpClient;

@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 
-import { DatasusService } from './datasus-service';
+import { ProfileService } from './profile.service';
 
-describe('DatasusService', () => {
-  let service: DatasusService;
+describe('ProfileService', () => {
+  let service: ProfileService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({});
-    service = TestBed.inject(DatasusService);
+    service = TestBed.inject(ProfileService);
   });
 
   it('should be created', () => {

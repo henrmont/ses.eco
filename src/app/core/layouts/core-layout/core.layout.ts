@@ -15,7 +15,7 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 
 // Core & Models
 import { User } from '../../models/user.model';
-import { AuthService } from '../../services/auth-service';
+import { AuthService } from '../../services/auth.service';
 import { AvaliableModules } from '../../enums/avaliable-modules';
 
 // Componentes Modais (Dialogs)
