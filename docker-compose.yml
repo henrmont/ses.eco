@@ -1,16 +1,13 @@
-version: '3.8'
-
 services:
 
   eco:
     build:
       context: ./eco
       dockerfile: Dockerfile
-      network: host
     container_name: eco
     restart: always
     ports:
-      - "80:80"
+      - "9000:80"  # Mapeia a porta 9000 do host para a porta 80 interna do Nginx
     depends_on:
       api-auth:
         condition: service_healthy
@@ -21,8 +18,6 @@ services:
       api-storage:
         condition: service_healthy
       api-tfd:
-        condition: service_healthy
-      api-homecare:
         condition: service_healthy
     networks:
       - eco_network
