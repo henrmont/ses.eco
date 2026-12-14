@@ -72,14 +72,14 @@ export const routes: Routes = [
             // ==========================================
             // MÓDULO SISLIC (Estruturado em 2 níveis)
             // ==========================================
-            // {
-            //     path: 'sislic',
-            //     loadComponent: () => import('./sislic/layout/sislic.layout').then(m => m.SislicLayout),
-            //     data: { module: 'sislic' },
-            //     canActivate: [sislicGuard],
-            //     canActivateChild: [authGuard.checkAccess()],
-            //     loadChildren: () => import('./sislic/routes/sislic.routes').then(m => m.sislicRoutes)
-            // },
+            {
+                path: 'sislic',
+                loadComponent: () => import('./sislic/layout/sislic.layout').then(m => m.SislicLayout),
+                data: { module: 'sislic' },
+                canActivate: [sislicGuard],
+                canActivateChild: [authGuard.checkAccess()],
+                loadChildren: () => import('./sislic/routes/sislic.routes').then(m => m.sislicRoutes)
+            },
 
             // ==========================================
             // MÓDULO HOMECARE (Estruturado em 2 níveis)
