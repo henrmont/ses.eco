@@ -1,15 +1,22 @@
+import { registerLocaleData } from '@angular/common';
+import localePt from '@angular/common/locales/pt';
 import { ApplicationConfig, LOCALE_ID, provideBrowserGlobalErrorListeners, provideZoneChangeDetection } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { provideEnvironmentNgxMask } from 'ngx-mask';
+import 'moment/locale/pt-br';
 
 import { routes } from './app.routes';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { DateAdapter, MAT_DATE_FORMATS, MAT_DATE_LOCALE, provideNativeDateAdapter } from '@angular/material/core';
-import { MomentDateAdapter } from '@angular/material-moment-adapter';
+import { MAT_DATE_LOCALE, MatDateFormats } from '@angular/material/core';
+import { provideMomentDateAdapter } from '@angular/material-moment-adapter';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
 import { provideCharts, withDefaultRegisterables } from 'ng2-charts';
 
-export const MY_DATE_FORMATS = {
+// Dados de locale do Angular (DatePipe, CurrencyPipe etc. em pt-BR).
+// Se isso já é feito no main.ts, pode remover daqui.
+registerLocaleData(localePt, 'pt-BR');
+
+export const MY_DATE_FORMATS: MatDateFormats = {
   parse: {
     dateInput: 'DD/MM/YYYY',
   },
@@ -27,10 +34,12 @@ export const appConfig: ApplicationConfig = {
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes),
     provideHttpClient(withInterceptors([authInterceptor])),
-    provideNativeDateAdapter(),
     { provide: LOCALE_ID, useValue: 'pt-BR' },
-    { provide: DateAdapter, useClass: MomentDateAdapter, deps: [MAT_DATE_LOCALE] },
-    { provide: MAT_DATE_FORMATS, useValue: MY_DATE_FORMATS },
+    // Locale do moment (nomes de meses/dias, semana começando na segunda).
+    { provide: MAT_DATE_LOCALE, useValue: 'pt-br' },
+    // Registra DateAdapter (Moment), MAT_DATE_FORMATS e as opções do adapter de uma vez.
+    // strict: true → só aceita exatamente DD/MM/AAAA ao digitar.
+    provideMomentDateAdapter(MY_DATE_FORMATS, { strict: true }),
     provideEnvironmentNgxMask(),
     provideCharts(withDefaultRegisterables()),
   ]
