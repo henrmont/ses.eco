@@ -25,6 +25,9 @@ import { ChangeProfileModuleComponent } from '../../components/change-profile-mo
 
 export type ModuleKey = keyof typeof AvaliableModules;
 
+/** Valores válidos do enum (ex.: 'tfd', 'datasus', 'sislic', 'homecare') */
+const MODULE_VALUES = Object.values(AvaliableModules) as string[];
+
 @Component({
   selector: 'app-core-layout',
   standalone: true,
@@ -82,6 +85,32 @@ export class CoreLayout {
     );
 
     return entry ? entry[0] : val.toUpperCase();
+  });
+
+  /**
+   * Módulo ativo normalizado, apenas se for um módulo conhecido do enum
+   */
+  private readonly activeModule = computed(() => {
+    const val = this.module()?.trim().toLowerCase();
+    return val && MODULE_VALUES.includes(val) ? val : undefined;
+  });
+
+  /**
+   * Link do botão do módulo na toolbar: página inicial do módulo, dentro do layout dele
+   * Exemplo: 'tfd' -> ['tfd', 'inicio'] (/principal/tfd/inicio)
+   */
+  protected readonly moduleLink = computed(() => {
+    const mod = this.activeModule();
+    return mod ? [mod, 'inicio'] : [];
+  });
+
+  /**
+   * Link do botão de dashboard na toolbar: dashboard do módulo ativo, fora do layout dele
+   * Exemplo: 'tfd' -> ['tfd'] (/principal/tfd) | sem módulo -> ['dashboard']
+   */
+  protected readonly dashboardLink = computed(() => {
+    const mod = this.activeModule();
+    return mod ? [mod] : ['dashboard'];
   });
 
   // ==========================================

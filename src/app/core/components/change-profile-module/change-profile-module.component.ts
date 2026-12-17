@@ -95,7 +95,7 @@ export class ChangeProfileModuleComponent implements OnInit {
       .subscribe({
         next: () => {
           this.dialogRef.close(true);
-          window.location.href = 'principal';
+          window.location.href = '/principal';
         },
         error: (err) => {
           const fallbackError = 'Erro ao alterar o módulo do usuário.';

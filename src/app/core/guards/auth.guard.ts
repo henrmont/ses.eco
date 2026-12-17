@@ -1,13 +1,25 @@
 // src/app/core/guards/auth-guard.ts
 
 import { inject } from '@angular/core';
-import { CanActivateChildFn, Router } from '@angular/router';
-import { Observable } from 'rxjs';
-import { take } from 'rxjs/operators';
+import { CanActivateChildFn, CanActivateFn, Router } from '@angular/router';
+import { Observable, of } from 'rxjs';
+import { catchError, map, take } from 'rxjs/operators';
 import { AuthService } from '../services/auth.service';
 import { ProfileService } from '../services/profile.service';
 import { AvaliableModules } from '../enums/avaliable-modules';
 import { MessageService } from '../services/message.service';
+
+/**
+ * Mapeia cada módulo para o path da rota dentro de /principal.
+ * Tipado com Record<AvaliableModules, ...>: se um módulo novo for adicionado
+ * ao enum e não for incluído aqui, o TypeScript acusa erro de compilação.
+ */
+const MODULE_ROUTES: Record<AvaliableModules, string> = {
+  [AvaliableModules.TFD]: 'tfd',
+  [AvaliableModules.DATASUS]: 'datasus',
+  [AvaliableModules.SISLIC]: 'sislic',
+  [AvaliableModules.HOMECARE]: 'homecare',
+};
 
 export class authGuard {
   /**
@@ -178,6 +190,34 @@ export class authGuard {
           },
         });
       });
+    };
+  }
+
+  /**
+   * FUNÇÃO 3: Redireciona /principal para a página inicial do módulo ativo do usuário.
+   * Roda DEPOIS do checkModule (canActivateChild do pai), então o módulo já vem corrigido.
+   * Se o módulo não tiver rota mapeada (ou ocorrer erro), cai no dashboard.
+   */
+  static redirectToModule(): CanActivateFn {
+    return () => {
+      const router = inject(Router);
+      const authService = inject(AuthService);
+      const fallback = router.createUrlTree(['/principal/dashboard']);
+
+      return authService.me().pipe(
+        take(1),
+        map((response) => {
+          const moduleName = response.module?.name?.trim().toLowerCase() as
+            | AvaliableModules
+            | undefined;
+          const modulePath = moduleName ? MODULE_ROUTES[moduleName] : undefined;
+
+          return modulePath
+            ? router.createUrlTree(['/principal', modulePath])
+            : fallback;
+        }),
+        catchError(() => of(fallback))
+      );
     };
   }
 }
